@@ -51,6 +51,7 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
         String son = a.get(a.size() - 1).toLowerCase();
         return liste.stream().filter(s -> s.startsWith(son)).toList();
     }
+
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String... args) {
         if (!(sender instanceof Player p)) return true;
@@ -72,11 +73,11 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
         if (a.get(0).equalsIgnoreCase("git") && a.size() >= 2) {
             double[] k = konumlar.get(a.get(1).toLowerCase());
             if (k == null) { p.sendMessage(prf + "§cKonum bulunamadi! Ornek: turkiye, adana, kozan, istanbul, avrupa, amerika, asya, afrika, avustralya"); return true; }
-            int x = (int) (k * OLCEK);
-            int z = (int) (-k * OLCEK);
+            int x = (int) (k[1] * OLCEK);
+            int z = (int) (-k[0] * OLCEK);
             int y = p.getWorld().getHighestBlockYAt(x, z) + 1;
             p.teleport(new Location(p.getWorld(), x + 0.5, y, z + 0.5));
-            p.sendMessage(prf + "§aIsinlandin: §e" + a.get(1).toUpperCase() + " §7(" + k + "°, " + k + "°)");
+            p.sendMessage(prf + "§aIsinlandin: §e" + a.get(1).toUpperCase() + " §7(" + k[0] + "°, " + k[1] + "°)");
         }
         return true;
     }
@@ -128,6 +129,7 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
         if (lat < -65) return "Antarktika";
         return "Asya";
     }
+
     static class DunyaBiyomSaglayici extends BiomeProvider {
         @Override
         public Biome getBiome(WorldInfo worldInfo, int x, int y, int z) {
@@ -191,6 +193,7 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
                 }
             }
         }
+
         @Override
         public boolean shouldGenerateDecorations() { return true; }
 
