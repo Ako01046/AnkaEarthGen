@@ -1,0 +1,8 @@
+name: AnkaEarthGen
+version: 1.0
+main: tr.anka.AnkaEarthGen
+api-version: '1.21'
+load: STARTUP
+commands:
+  dunya:
+    description: Gercek dunya haritasi GPS ve kita isinlanma komutlari
