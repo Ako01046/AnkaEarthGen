@@ -39,7 +39,19 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
 
     @Override
     public BiomeProvider getDefaultBiomeProvider(String worldName, String id) {
-        return new DunyaBiyomSaglayici();    @Override
+        return new DunyaBiyomSaglayici();
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String... args) {
+        List<String> a = Arrays.asList(args);
+        List<String> liste = new ArrayList<>();
+        if (a.size() == 1) liste.addAll(List.of("gps", "git"));
+        else if (a.size() == 2 && a.get(0).equalsIgnoreCase("git")) liste.addAll(konumlar.keySet());
+        String son = a.get(a.size() - 1).toLowerCase();
+        return liste.stream().filter(s -> s.startsWith(son)).toList();
+    }
+    @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String... args) {
         if (!(sender instanceof Player p)) return true;
         List<String> a = Arrays.asList(args);
@@ -60,11 +72,11 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
         if (a.get(0).equalsIgnoreCase("git") && a.size() >= 2) {
             double[] k = konumlar.get(a.get(1).toLowerCase());
             if (k == null) { p.sendMessage(prf + "§cKonum bulunamadi! Ornek: turkiye, adana, kozan, istanbul, avrupa, amerika, asya, afrika, avustralya"); return true; }
-            int x = (int) (k[1] * OLCEK);
-            int z = (int) (-k[0] * OLCEK);
+            int x = (int) (k * OLCEK);
+            int z = (int) (-k * OLCEK);
             int y = p.getWorld().getHighestBlockYAt(x, z) + 1;
             p.teleport(new Location(p.getWorld(), x + 0.5, y, z + 0.5));
-            p.sendMessage(prf + "§aIsinlandin: §e" + a.get(1).toUpperCase() + " §7(" + k[0] + "°, " + k[1] + "°)");
+            p.sendMessage(prf + "§aIsinlandin: §e" + a.get(1).toUpperCase() + " §7(" + k + "°, " + k + "°)");
         }
         return true;
     }
@@ -189,15 +201,3 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
         public boolean shouldGenerateStructures() { return true; }
     }
 }
-
-    }
-
-    @Override
-    public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String... args) {
-        List<String> a = Arrays.asList(args);
-        List<String> liste = new ArrayList<>();
-        if (a.size() == 1) liste.addAll(List.of("gps", "git"));
-        else if (a.size() == 2 && a.get(0).equalsIgnoreCase("git")) liste.addAll(konumlar.keySet());
-        String son = a.get(a.size() - 1).toLowerCase();
-        return liste.stream().filter(s -> s.startsWith(son)).toList();
-    }
