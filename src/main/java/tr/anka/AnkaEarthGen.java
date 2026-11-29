@@ -11,11 +11,12 @@ import javax.imageio.ImageIO;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
+import java.lang.reflect.Array;
 import java.util.*;
 
 public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabCompleter {
 
-    private static final double OLCEK = 120.0; // 1 derece = 120 blok (43200 x 21600 blok - Istanbul Bogazi net gorunur)
+    private static final double OLCEK = 120.0;
     private static BufferedImage haritaResmi;
 
     private final Map<String, double[]> konumlar = Map.of(
@@ -61,6 +62,7 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
         String son = a.get(a.size() - 1).toLowerCase();
         return liste.stream().filter(s -> s.startsWith(son)).toList();
     }
+
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String... args) {
         if (!(sender instanceof Player p)) return true;
@@ -86,16 +88,17 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
                 p.sendMessage(prf + "§cKonum bulunamadi! Ornek: bogaz, istanbul, turkiye, adana, kozan, italya, avrupa, amerika, asya, afrika");
                 return true;
             }
-            int x = (int) (k * OLCEK);
-            int z = (int) (-k * OLCEK);
+            double enlem = Array.getDouble(k, 0);
+            double boylam = Array.getDouble(k, 1);
+            int x = (int) (boylam * OLCEK);
+            int z = (int) (-enlem * OLCEK);
             int y = p.getWorld().getHighestBlockYAt(x, z) + 1;
             p.teleport(new Location(p.getWorld(), x + 0.5, y, z + 0.5));
-            p.sendMessage(prf + "§aIsinlandin: §e" + a.get(1).toUpperCase() + " §7(" + k + "°, " + k + "°)");
+            p.sendMessage(prf + "§aIsinlandin: §e" + a.get(1).toUpperCase() + " §7(" + enlem + "°, " + boylam + "°)");
         }
         return true;
     }
 
-    // 0: Deniz/Bogaz, 1: Orman/Ova, 2: Col, 3: Kar/Buzul
     private static int araziTipiBul(double lat, double lon) {
         if (haritaResmi == null) return 1;
         double normLon = ((lon + 180.0) % 360.0 + 360.0) % 360.0;
@@ -107,14 +110,12 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
         Color c = new Color(haritaResmi.getRGB(px, py));
         int r = c.getRed(), g = c.getGreen(), b = c.getBlue();
 
-        // Mavi baskinsa (Deniz, Okyanus, Istanbul Bogazi, Goller)
         if (b > r + 15 && b > g + 5) return 0;
-        // Cok parlak beyazsa (Buzul / Kar)
         if (r > 215 && g > 215 && b > 215) return 3;
-        // Sari / Turuncu tonlariysa (Col)
         if (r > 175 && g > 135 && b < 120) return 2;
         return 1;
     }
+
     static class DunyaBiyomSaglayici extends BiomeProvider {
         @Override
         public Biome getBiome(WorldInfo worldInfo, int x, int y, int z) {
@@ -177,6 +178,7 @@ public class AnkaEarthGen extends JavaPlugin implements CommandExecutor, TabComp
                 }
             }
         }
+
         @Override
         public boolean shouldGenerateDecorations() { return true; }
 
