@@ -13,6 +13,10 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+      - name: Gercek Dunya Uydu Haritasini Indir
+        run: |
+          mkdir -p src/main/resources
+          curl -L -s "https://wikimedia.org" -o src/main/resources/earth.jpg
       - name: JAR Olustur
         run: |
           U="https://hub."
